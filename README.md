@@ -14,7 +14,7 @@ PaperTrail is a document-service order tracking application designed to help ope
 - Node.js
 - Express.js
 - TypeScript
-- Prisma ORM
+- Prisma ORM (Object Relational Mapping)
 - SQLite
 
 **Testing**

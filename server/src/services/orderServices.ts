@@ -14,7 +14,9 @@ export async function getAllOrders(
 ) {
   const orders = await prisma.order.findMany({
     include: { service: true },
-    orderBy: { receivedOn: "desc" }
+    orderBy: {
+        reference: "asc"
+    }
   });
 
   let result = orders.map((order) => {
@@ -309,3 +311,27 @@ export async function getRecommendations() {
     totalActionable: actionable.length
   };
 }
+
+
+export const getOrderHistory = async (orderId: string) => {
+    const order = await prisma.order.findUnique({
+        where: {
+            id: orderId
+        }
+    });
+
+    if (!order) {
+        throw new Error("ORDER_NOT_FOUND");
+    }
+
+    const history = await prisma.orderHistory.findMany({
+        where: {
+            orderId
+        },
+        orderBy: {
+            createdAt: "desc"
+        }
+    });
+
+    return history;
+};

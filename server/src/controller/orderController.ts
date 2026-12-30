@@ -1,7 +1,7 @@
 import type { Request, Response } from "express";
 import { getAllOrders , advanceOrder , holdOrder,
   resumeOrder} from "../services/orderServices.js";
-import { getRecommendations } from "../services/orderServices.js";
+import { getRecommendations , getOrderHistory } from "../services/orderServices.js";
 
 export async function getOrders(req: Request, res: Response) {
   try {
@@ -179,6 +179,48 @@ export async function recommendationsController(
     res.status(500).json({
       success: false,
       message: "Failed to generate recommendations"
+    });
+  }
+}
+
+export async function orderHistoryController(
+  req: Request,
+  res: Response
+) {
+  try {
+    const orderId = req.params.id;
+
+    if (typeof orderId !== "string") {
+      res.status(400).json({
+        success: false,
+        message: "Invalid order ID"
+      });
+      return;
+    }
+
+    const history = await getOrderHistory(orderId);
+
+    res.status(200).json({
+      success: true,
+      count: history.length,
+      data: history
+    });
+  } catch (error) {
+    const message =
+      error instanceof Error ? error.message : "Unknown error";
+
+    if (message === "ORDER_NOT_FOUND") {
+      res.status(404).json({
+        success: false,
+        message
+      });
+      return;
+    }
+
+    console.error(error);
+    res.status(500).json({
+      success: false,
+      message: "Failed to fetch order history"
     });
   }
 }
